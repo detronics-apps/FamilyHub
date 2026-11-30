@@ -986,6 +986,12 @@ source says so. Medical aid gets the **2027** increases (Discovery 8.2%, Bonitas
 BusinessTech, The Citizen); "from now on" and later years use the latest a scheme has announced. Every default that
 follows CPI (costs rise, fuel rises) moves with it.
 
+**D-170 When the browser's storage does not answer (owner, 2026-11-30).** Opening Family Hub showed "Homes was
+stopped ... Reconnect your Drive folder" and "Saving..." spun for ever. Chrome had left Family Hub's IndexedDB
+database unanswered - no success, no error - so the remembered Drive folder could never be read, and nothing said so.
+Now the app waits 5 seconds, then says what happened and offers Reconnect: choosing the folder again works without the
+remembered one. Closing every Family Hub tab and restarting the browser also clears it.
+
 **D-169 Bad start and Good start count for a home bought this month (owner, 2026-11-27).** Found while making the
 video reports: the first rate line was dated the buying month, but the first instalment is the month after, so the bond
 skipped it - both buttons gave the same answer. "Yes, fix it." A rate change dated the month the bond starts, or

@@ -16,7 +16,7 @@ import { copyAppData } from '../collections.js';
 import { normaliseRegistry, mergeRegistry } from '../miniapps.js';
 import { stableStringify } from '../folder-store.js';
 import { buildFamilyFile, collectAppFiles, familyFileName, parseFamilyFile, filesAsStore, PHONE_DIR, PHONE_FILE, isFromPhone } from '../family-file.js';
-import { idbGet, idbSet, idbDel, createIdbStore } from './idb.js';
+import { idbGet, idbSet, idbDel, createIdbStore, IDB_STUCK } from './idb.js';
 
 import { KEYS } from '../storage.js';
 
@@ -135,6 +135,8 @@ export function createSync(ctx) {
       const perm = h.queryPermission ? await h.queryPermission({ mode: 'readwrite' }) : 'granted';
       if (perm === 'granted') { folder = createFolderStore(h); await run(); } else set({ state: 'reconnect', message: '' });
     } catch (err) {
+      // The remembered folder could not be read: choosing it again works without it (D-170).
+      if (err?.code === IDB_STUCK) { set({ state: 'reconnect', message: 'The browser did not answer when Family Hub asked for your Drive folder. Press Reconnect and choose the Family Hub folder again - or close every Family Hub tab, close the browser completely and open it again.' }); return; }
       fail(err);
     }
   }

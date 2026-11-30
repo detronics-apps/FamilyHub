@@ -7,13 +7,19 @@ const DB = 'familyhub';
 const STORE = 'kv';
 let opening = null;
 
+// The browser can leave the database unanswered (seen in Chrome, D-170): no success, no error. Rather
+// than wait for ever - "Saving..." spinning and every app saying "Reconnect" - give up after a few seconds.
+export const IDB_STUCK = 'idb-stuck';
+const STUCK_MS = 5000;
+
 function db() {
   if (!opening) {
     opening = new Promise((resolve, reject) => {
+      const late = setTimeout(() => { opening = null; reject(Object.assign(new Error('The browser’s storage for Family Hub is not answering.'), { code: IDB_STUCK })); }, STUCK_MS);
       const req = indexedDB.open(DB, 1);
       req.onupgradeneeded = () => req.result.createObjectStore(STORE);
-      req.onsuccess = () => resolve(req.result);
-      req.onerror = () => reject(req.error);
+      req.onsuccess = () => { clearTimeout(late); resolve(req.result); };
+      req.onerror = () => { clearTimeout(late); opening = null; reject(req.error); };
     });
   }
   return opening;
